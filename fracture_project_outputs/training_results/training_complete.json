@@ -1,0 +1,11 @@
+{
+  "model": "yolov8s.pt",
+  "batch_size_used": 16,
+  "epochs_requested": 100,
+  "epochs_run": 83,
+  "session_wall_clock_seconds": 3179.1,
+  "results_csv_time_seconds": 3149.4,
+  "image_size": 640,
+  "seed": 42,
+  "finished_at": "2026-11-14 06:24:34"
+}

@@ -1,0 +1,7 @@
+path: /content/fracture_work/fracture_dataset
+train: images/train
+val: images/val
+test: images/test
+nc: 1
+names:
+  0: fracture

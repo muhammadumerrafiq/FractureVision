@@ -1,0 +1,14 @@
+item,count
+Original records in dataset.csv,4083
+"Excluded by region filter (not Hand/Leg, ambiguous or multi-region)",678
+Records after region filter,3405
+Duplicate file names (names present in several folders),0
+Exact-duplicate image groups (size > 1),12
+Exact-duplicate files removed,15
+Near-duplicate groups kept together (not removed),199
+Missing images,0
+Missing annotations,0
+Invalid images (cannot be decoded at all),0
+"Truncated-but-decodable JPEGs (kept, re-encoded)",52
+Invalid annotations,0
+FINAL usable images,3390
