@@ -35,6 +35,7 @@ export const BatchResultModal: React.FC<BatchResultModalProps> = ({
   onSendToSim,
   isSendingToSim,
   transferredPatientId,
+  onNavigateToSimulation,
 }) => {
   const [activeView, setActiveView] = useState<ViewType>('annotated');
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -253,14 +254,42 @@ export const BatchResultModal: React.FC<BatchResultModalProps> = ({
                   )}
                 </div>
 
-                <button
-                  onClick={() => onSendToSim(item)}
-                  disabled={isSendingToSim}
-                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white flex items-center justify-center gap-2 shadow-md shadow-cyan-900/30 transition-all disabled:opacity-50"
-                >
-                  <Workflow className="w-3.5 h-3.5" />
-                  Run Agent Simulation
-                </button>
+                {transferredPatientId ? (
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-xs text-emerald-500 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Case queued in live clinic simulation
+                    </span>
+                    {onNavigateToSimulation && (
+                      <button
+                        onClick={() => {
+                          onClose();
+                          onNavigateToSimulation();
+                        }}
+                        className="text-xs text-[#26735B] hover:underline font-medium"
+                      >
+                        View in Clinic &rarr;
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => onSendToSim(item)}
+                    disabled={isSendingToSim}
+                    className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white flex items-center justify-center gap-2 shadow-md shadow-cyan-900/30 transition-all disabled:opacity-50"
+                  >
+                    {isSendingToSim ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Queueing Case...
+                      </>
+                    ) : (
+                      <>
+                        <Workflow className="w-3.5 h-3.5" />
+                        Queue into Orthopedic Clinic Simulation
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>

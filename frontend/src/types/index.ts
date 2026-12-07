@@ -1,6 +1,6 @@
 export type Region = 'Hand' | 'Leg';
 
-export type ActiveTab = 'overview' | 'analysis' | 'simulation' | 'history' | 'model-info' | 'about';
+export type ActiveTab = 'overview' | 'analysis' | 'abm' | 'simulation' | 'history' | 'model-info' | 'about';
 
 export type ThemeMode = 'light' | 'dark';
 

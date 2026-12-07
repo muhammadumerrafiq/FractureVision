@@ -12,12 +12,15 @@ import {
   Sparkles,
   Activity,
   AlertTriangle,
-  RotateCcw
+  RotateCcw,
+  CheckCircle2,
+  ArrowRight
 } from 'lucide-react';
 import type {
   Region,
   AnalyzeResponse,
   ViewType,
+  AddCVCaseRequest,
   BatchAnalyzeResponse,
   BatchItemResult
 } from '../types';
@@ -25,7 +28,9 @@ import {
   analyzeXray, 
   analyzeXrayBatch, 
   downloadPdfReport, 
-  downloadJsonReport
+  downloadJsonReport,
+  addCVCaseToSimulation,
+  addCVCasesBatchToSimulation
 } from '../services/api';
 import { ImageViewer } from './ImageViewer';
 import { CVViewsTabs } from './CVViewsTabs';
@@ -41,6 +46,7 @@ interface XRayAnalysisPageProps {
   activeIoU: number;
   onUpdateThresholds: (conf: number, iou: number) => void;
   initialResult?: AnalyzeResponse | null;
+  onNavigateToABM?: () => void;
   onNavigateToSimulation?: () => void;
 }
 
@@ -50,6 +56,7 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
   activeIoU,
   onUpdateThresholds,
   initialResult = null,
+  onNavigateToABM,
   onNavigateToSimulation,
 }) => {
   // Mode selection: Default to Dual-Region Batch as primary
@@ -67,7 +74,10 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
   const [batchLoadingMessage, setBatchLoadingMessage] = useState<string>('');
   const [batchResponse, setBatchResponse] = useState<BatchAnalyzeResponse | null>(null);
   const [batchError, setBatchError] = useState<string | null>(null);
-  const [itemSimTransfers] = useState<Record<string, string>>({});
+  const [itemSimTransfers, setItemSimTransfers] = useState<Record<string, string>>({});
+  const [batchTransferSuccessMessage, setBatchTransferSuccessMessage] = useState<string | null>(null);
+  const [isSendingToSim, setIsSendingToSim] = useState<boolean>(false);
+  const [simSuccessPatientId, setSimSuccessPatientId] = useState<string | null>(null);
 
   // Batch Result Filters & Selection
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'possible_fracture' | 'no_fracture_detected' | 'low_confidence' | 'failed_analysis' | 'out_of_scope'>('all');
@@ -248,6 +258,49 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
       res.items.forEach((item) => allIds.add(item.item_id));
       setSelectedItemIds(allIds);
 
+      // Automatically enqueue processed cases into the Live Orthopedic Clinic Simulation
+      const simPayloads: AddCVCaseRequest[] = res.items.map((item) => {
+        const r = item.result;
+        return {
+          image_id: r?.abm_payload?.image_id || `img_${item.item_id}`,
+          filename: item.filename,
+          anatomical_region: item.region,
+          detection_count: item.detection_count || r?.detection_count || 0,
+          highest_confidence: item.highest_confidence ?? r?.highest_confidence ?? undefined,
+          average_confidence: r?.average_confidence ?? undefined,
+          inference_time: item.inference_time || r?.inference_time || 0.0,
+          detections: (item.boxes || r?.detections || []).map((d) => ({
+            box_id: d.box_id,
+            class_name: d.class_name,
+            confidence: d.confidence,
+            box: d.box,
+          })),
+          original_image: item.original_image || r?.views?.original,
+          annotated_image: item.annotated_image || r?.views?.annotated,
+          category: item.category,
+          category_label: item.category_label,
+          routing_pathway: item.routing_pathway,
+          is_failed: !item.success,
+          error_message: item.error_message,
+        };
+      });
+
+      if (simPayloads.length > 0) {
+        try {
+          const simRes = await addCVCasesBatchToSimulation(simPayloads);
+          const newTransfers: Record<string, string> = {};
+          simRes.patients.forEach((p) => {
+            if (p.case_id) newTransfers[p.case_id] = p.patient_id;
+          });
+          setItemSimTransfers(newTransfers);
+          setBatchTransferSuccessMessage(
+            `Successfully transferred all ${simRes.transferred_count} X-ray case${simRes.transferred_count > 1 ? 's' : ''} directly into the Live Orthopedic Clinic Simulation cohort (${simRes.duplicates_skipped} deduplicated).`
+          );
+        } catch (simErr: any) {
+          console.error("Auto simulation enqueue note:", simErr);
+        }
+      }
+
     } catch (err: any) {
       setBatchError(err.message || "Failed to complete batch analysis.");
     } finally {
@@ -339,9 +392,43 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
     }
   };
 
-  const handleSendSingleToSimulation = async () => {
+  const handleSendSingleToABM = () => {
     if (!result) return;
-    onNavigateToSimulation?.();
+    onNavigateToABM?.();
+  };
+
+  const handleQueueSingleToSimulation = async () => {
+    if (!result) return;
+    setIsSendingToSim(true);
+    setErrorMessage(null);
+    try {
+      const payload: AddCVCaseRequest = {
+        image_id: result.abm_payload?.image_id || `img_${Date.now()}`,
+        filename: result.image_info.filename,
+        anatomical_region: result.region,
+        detection_count: result.detection_count,
+        highest_confidence: result.highest_confidence,
+        average_confidence: result.average_confidence,
+        inference_time: result.inference_time,
+        detections: result.detections.map((d) => ({
+          box_id: d.box_id,
+          class_name: d.class_name,
+          confidence: d.confidence,
+          box: d.box,
+        })),
+        original_image: result.views.original,
+        annotated_image: result.views.annotated,
+        category: result.detection_count > 0 ? 'possible_fracture' : 'no_fracture_detected',
+        category_label: result.detection_count > 0 ? 'Possible Fracture Detected' : 'No Fracture Detected by Model',
+        routing_pathway: result.detection_count > 0 ? 'AI-Assisted Doctor Review' : 'Doctor Assessment',
+      };
+      const res = await addCVCaseToSimulation(payload);
+      setSimSuccessPatientId(res.patient_id);
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to transfer case to simulation.');
+    } finally {
+      setIsSendingToSim(false);
+    }
   };
 
   // Filter batch items
@@ -493,6 +580,24 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
                     Total Model Time: <strong className="text-[#26735B]">{batchResponse.summary.total_batch_inference_time}s</strong>
                   </div>
                 </div>
+
+                {batchTransferSuccessMessage && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CFE2D7] bg-[#E5F2EB] px-4 py-2.5 text-xs text-[#26735B]">
+                    <span className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      {batchTransferSuccessMessage}
+                    </span>
+                    {onNavigateToSimulation && (
+                      <button
+                        onClick={onNavigateToSimulation}
+                        className="flex items-center gap-1 font-semibold underline hover:opacity-80"
+                      >
+                        <span>View in Clinic</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {/* 5-Category Summary KPIs */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
@@ -835,13 +940,32 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
                       <span>JSON Export</span>
                     </button>
                     <button
-                      onClick={handleSendSingleToSimulation}
+                      onClick={handleSendSingleToABM}
                       disabled={false}
                       className="ml-auto flex items-center gap-1.5 rounded-lg bg-[#477C70] px-3 py-2 text-xs font-semibold text-white hover:bg-[#26735B]"
                     >
                       <Workflow className="h-3.5 w-3.5" />
                       <span>Run Agent Simulation</span>
                     </button>
+                    {simSuccessPatientId ? (
+                      <button
+                        onClick={() => onNavigateToSimulation?.()}
+                        className="flex items-center gap-1.5 rounded-lg border border-[#CFE2D7] bg-[#E5F2EB] px-3 py-2 text-xs font-semibold text-[#26735B] hover:bg-[#d7ebe0]"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>View in Clinic ({simSuccessPatientId})</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleQueueSingleToSimulation}
+                        disabled={isSendingToSim}
+                        className="flex items-center gap-1.5 rounded-lg border border-[#E2E8E3] bg-white px-3 py-2 text-xs font-semibold text-[#26735B] hover:bg-[#F8FAF8] disabled:opacity-50"
+                      >
+                        {isSendingToSim ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Workflow className="h-3.5 w-3.5" />}
+                        <span>Queue to Clinic</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -873,13 +997,43 @@ export const XRayAnalysisPage: React.FC<XRayAnalysisPageProps> = ({
         item={inspectingItem}
         isOpen={inspectingItem !== null}
         onClose={() => setInspectingItem(null)}
-        onSendToSim={(item) => {
-          if (item.result) {
-            onAnalysisSuccess(item.result, item.filename);
-            onNavigateToSimulation?.();
+        onSendToSim={async (item) => {
+          if (!item.result) return;
+          setIsSendingToSim(true);
+          try {
+            const r = item.result;
+            const payload: AddCVCaseRequest = {
+              image_id: r.abm_payload?.image_id || `img_${item.item_id}`,
+              filename: item.filename,
+              anatomical_region: item.region,
+              detection_count: item.detection_count || r.detection_count || 0,
+              highest_confidence: item.highest_confidence ?? r.highest_confidence ?? undefined,
+              average_confidence: r.average_confidence ?? undefined,
+              inference_time: item.inference_time || r.inference_time || 0.0,
+              detections: (item.boxes || r.detections || []).map((d) => ({
+                box_id: d.box_id,
+                class_name: d.class_name,
+                confidence: d.confidence,
+                box: d.box,
+              })),
+              original_image: item.original_image || r.views?.original,
+              annotated_image: item.annotated_image || r.views?.annotated,
+              category: item.category,
+              category_label: item.category_label,
+              routing_pathway: item.routing_pathway,
+            };
+            const res = await addCVCaseToSimulation(payload);
+            setItemSimTransfers((prev) => ({
+              ...prev,
+              [payload.image_id]: res.patient_id,
+            }));
+          } catch (err: any) {
+            setBatchError(err.message || 'Failed to queue case to clinic simulation.');
+          } finally {
+            setIsSendingToSim(false);
           }
         }}
-        isSendingToSim={false}
+        isSendingToSim={isSendingToSim}
         transferredPatientId={inspectingItem ? itemSimTransfers[inspectingItem.result?.abm_payload?.image_id || `img_${inspectingItem.item_id}`] : undefined}
         onNavigateToSimulation={onNavigateToSimulation}
       />

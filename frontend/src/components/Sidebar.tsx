@@ -31,7 +31,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems = [
     { id: 'overview' as ActiveTab, label: 'Overview', icon: Activity },
     { id: 'analysis' as ActiveTab, label: 'X-ray Analysis', icon: ScanLine },
-    { id: 'simulation' as ActiveTab, label: 'Agent Simulation', icon: Workflow },
+    { id: 'abm' as ActiveTab, label: 'Agent Simulation', icon: Workflow },
+    { id: 'simulation' as ActiveTab, label: 'Clinic Simulation', icon: Workflow },
     { id: 'history' as ActiveTab, label: 'Analysis History', icon: History },
     { id: 'model-info' as ActiveTab, label: 'Model Information', icon: Cpu },
     { id: 'about' as ActiveTab, label: 'About Project', icon: Info },
@@ -56,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   FractureVision
                 </span>
                 <span className="text-[10px] text-[#758078] uppercase font-bold">
-                  Orthopedic AI
+                  Orthopedic AI & ABM
                 </span>
               </div>
             </div>
@@ -104,9 +105,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     Core
                   </span>
                 )}
-                {!collapsed && item.id === 'simulation' && (
+                {!collapsed && item.id === 'abm' && (
                   <span className="ml-auto rounded bg-[#EEF1E9] px-1.5 py-0.5 text-[10px] text-[#477C70]">
                     ABM
+                  </span>
+                )}
+                {!collapsed && item.id === 'simulation' && (
+                  <span className="ml-auto rounded bg-[#EEF1E9] px-1.5 py-0.5 text-[10px] text-[#477C70]">
+                    Clinic
                   </span>
                 )}
               </button>

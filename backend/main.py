@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.services.model_service import ModelService
 from backend.routes.analysis import router as analysis_router
 from backend.abm.routes.abm_router import router as abm_router
+from backend.simulation.routes.simulation_router import router as simulation_router
 
 
 @asynccontextmanager
@@ -37,6 +38,7 @@ app.add_middleware(
 # Include routes
 app.include_router(analysis_router)
 app.include_router(abm_router)
+app.include_router(simulation_router)
 
 
 @app.get("/")

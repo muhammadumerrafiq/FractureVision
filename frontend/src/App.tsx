@@ -7,6 +7,7 @@ import { HistoryPage } from './components/HistoryPage';
 import { ModelInfoPage } from './components/ModelInfoPage';
 import { AboutPage } from './components/AboutPage';
 import { ABMPage } from './components/abm/ABMPage';
+import { SimulationPage } from './components/simulation/SimulationPage';
 import { AppLoadingScreen } from './components/AppLoadingScreen';
 import type { 
   ActiveTab, 
@@ -171,11 +172,13 @@ export const App: React.FC = () => {
               activeIoU={activeIoU}
               onUpdateThresholds={handleUpdateThresholds}
               initialResult={activeResult}
+              onNavigateToABM={() => setActiveTab('abm')}
               onNavigateToSimulation={() => setActiveTab('simulation')}
             />
           )}
 
-          {activeTab === 'simulation' && <ABMPage cvResult={activeResult} />}
+          {activeTab === 'abm' && <ABMPage cvResult={activeResult} />}
+          {activeTab === 'simulation' && <SimulationPage />}
 
           {activeTab === 'history' && (
             <HistoryPage

@@ -399,9 +399,13 @@ The FastAPI backend exposes the following REST endpoints under `/api`:
 | `GET` | `/api/health` | None | Returns service health, model load status, and device (`cpu` / `cuda`). |
 | `GET` | `/api/model-info` | None | Model architecture, class definitions, operating threshold, and empirical metrics. |
 | `POST` | `/api/analyze` | `multipart/form-data`: `file`, `region` (`Hand` \| `Leg`), optional `confidence`, optional `iou` | Primary inference pipeline: decodes radiograph, runs YOLO detection, generates OpenCV views, returns detection boxes, latencies, and ABM payload. |
+| `POST` | `/api/analyze/batch` | `multipart/form-data`: `hand_files`, `leg_files`, `files`, optional `regions_json`, `confidence`, `iou` | Dual-region batch X-ray analysis with 5-category classification (`possible_fracture`, `no_fracture_detected`, `low_confidence`, `failed_analysis`, `out_of_scope`). |
 | `POST` | `/api/process-image` | `multipart/form-data`: `file`, `operation` (`grayscale` \| `clahe` \| `denoise` \| `canny`) | Generates a single OpenCV transformation encoded as a Base64 image. |
 | `POST` | `/api/export-report/pdf` | `application/json`: `AnalyzeResponse` object | Compiles a formatted medical research PDF report with embedded radiographs and tables. |
 | `POST` | `/api/export-report/json`| `application/json`: `AnalyzeResponse` object | Exports structured analysis JSON for external analysis. |
+| `GET` | `/api/abm/health` | None | Health check for the Four-Quadrant ABM Inspection module. |
+| `POST` | `/api/abm/run` | `application/json`: `ABMRunRequest` | Runs deterministic four-quadrant multi-agent inspection, verification, and consensus over actual YOLO detection results. |
+| `GET` / `POST` | `/api/simulation/*` | Simulation config / `AddCVCaseRequest` | Controls the Orthopedic Clinic Workflow Simulation (`status`, `start`, `pause`, `resume`, `step`, `run`, `reset`, `compare`, `add-cv-case`, `add-cv-cases-batch`, `export/csv`, `export/json`). |
 
 ---
 
@@ -445,7 +449,7 @@ sequenceDiagram
 
 ## 19. Current Project Scope & Limitations
 
-FractureVision is deliberately bounded as a **Computer Vision Phase 1 prototype**. Its design reflects transparent scientific rigor:
+FractureVision is an **academic research prototype** combining YOLOv8s radiograph analysis with two complementary Agent-Based Modeling (ABM) modules (Four-Quadrant Detection Inspection and Orthopedic Clinic Workflow Simulation). Its design reflects transparent scientific rigor:
 
 1. **Single Dataset Origin:** The neural network was trained on the FracAtlas dataset. Multi-center generalizability across varying hospital imaging hardware and protocols has not been clinically validated.
 2. **Sensitivity vs. Specificity Trade-Off:** Operating at a high specificity threshold ($\approx 98.8\%$) produces an empirical sensitivity of **64.3%** on the held-out test cohort. This means approximately one-third of fractures—particularly subtle hairline cracks, non-displaced fissures, or micro-avulsions—are not detected.
@@ -592,6 +596,18 @@ Replacing static, text-heavy views, FractureVision features a 2D interactive cli
 - **Animated Patient Avatars:** Color-coded patient tokens reflecting real CV cases (cyan glowing indicator), positive fractures (rose), and negatives (emerald). Clickable tokens open the `PatientDetailModal` displaying full bounding boxes, waiting time, assigned doctor, and clinical decision rationale.
 - **Clinical Next-Step Guidance:** Plain-language clinical decision pathways explaining triage routing for high-confidence, ambiguous, and routine cases.
 - **View Switcher:** Seamlessly switch between Interactive Canvas, Doctor Workloads, Patient Roster, Multi-Agent Telemetry Stream, and Quantitative Analytics.
+
+---
+
+## 20B. Four-Quadrant ABM Inspection Module (`Agent Simulation`)
+
+Alongside the clinic workflow simulation, FractureVision includes a deterministic **Four-Quadrant ABM Inspection** pipeline (`backend/abm/`, `frontend/src/components/abm/ABMPage.tsx`) that operates directly on actual YOLOv8s detection outputs from the CV pipeline:
+
+- **Intake Agent (`IntakeAgent`)**: Validates image dimensions, anatomical region (`Hand` / `Leg`), and detection payload metadata.
+- **Coordinator Agent (`CoordinatorAgent`)**: Partitions the radiograph into four spatial quadrants (`Top-Left`, `Top-Right`, `Bottom-Left`, `Bottom-Right`) and assigns each YOLO bounding box by its center coordinates.
+- **Region Inspection Agents (`RegionInspectionAgent`)**: Four quadrant-specific agents inspect assigned candidate boxes and compute per-quadrant candidate counts and confidence statistics.
+- **Verification Agent (`VerificationAgent`)**: Audits bounding box coordinates against image boundaries and validates confidence ranges, flagging any malformed records.
+- **Consensus Agent (`ConsensusAgent`)**: Aggregates verified detections and quadrant findings into a deterministic consensus summary and ordered event timeline.
 
 ---
 

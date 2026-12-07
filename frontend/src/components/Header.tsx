@@ -20,9 +20,13 @@ const TAB_TITLES: Record<ActiveTab, { title: string; subtitle: string }> = {
     title: 'X-ray Radiograph Analysis',
     subtitle: 'Upload and analyse radiographic images using the FractureVision YOLOv8 detection model.',
   },
-  simulation: {
+  abm: {
     title: 'Agent Simulation',
     subtitle: 'Four-quadrant regional inspection using actual YOLO detection results',
+  },
+  simulation: {
+    title: 'Orthopedic Workflow Simulation (ABM)',
+    subtitle: 'Multi-agent simulation of AI-assisted orthopedic clinic screening, queue triage, and doctor allocation',
   },
   history: {
     title: 'Session Analysis History',
