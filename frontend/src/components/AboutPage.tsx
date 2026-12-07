@@ -5,7 +5,7 @@ export const AboutPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Intro Banner */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-6 space-y-3">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Info className="h-5 w-5 text-cyan-400" />
           <h2 className="text-xl font-bold text-slate-100">
@@ -22,7 +22,7 @@ export const AboutPage: React.FC = () => {
       {/* Dataset & Architecture Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Dataset Information */}
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-3">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-3">
           <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
             <Database className="h-4 w-4" />
             <span>Dataset: FracAtlas</span>
@@ -39,7 +39,7 @@ export const AboutPage: React.FC = () => {
         </div>
 
         {/* Model Architecture */}
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-3">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-3">
           <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
             <Cpu className="h-4 w-4" />
             <span>Model: YOLOv8s (640 px)</span>
@@ -56,14 +56,14 @@ export const AboutPage: React.FC = () => {
       </div>
 
       {/* Explicit Scientific Limitations */}
-      <div className="rounded-xl border border-amber-500/30 bg-[#0d1527] p-6 space-y-4">
+      <div className="rounded-xl border border-[#E9D2BA] bg-[#FFF4E9] p-6 space-y-4">
         <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
           <ShieldAlert className="h-5 w-5" />
           <span>Explicit Scientific &amp; Clinical Limitations</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300">
-          <div className="rounded-lg bg-[#16223d]/60 border border-[#1f3056] p-3.5 space-y-1.5">
+          <div className="rounded-lg bg-white border border-[#E2E8E3] p-3.5 space-y-1.5">
             <div className="font-bold text-slate-100 flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-amber-400" />
               <span>Single Dataset Training</span>
@@ -74,7 +74,7 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-lg bg-[#16223d]/60 border border-[#1f3056] p-3.5 space-y-1.5">
+          <div className="rounded-lg bg-white border border-[#E2E8E3] p-3.5 space-y-1.5">
             <div className="font-bold text-slate-100 flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-amber-400" />
               <span>Absence of Patient Identifiers</span>
@@ -85,7 +85,7 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-lg bg-[#16223d]/60 border border-[#1f3056] p-3.5 space-y-1.5">
+          <div className="rounded-lg bg-white border border-[#E2E8E3] p-3.5 space-y-1.5">
             <div className="font-bold text-slate-100 flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-amber-400" />
               <span>Sensitivity Boundary (~64.3%)</span>
@@ -96,7 +96,7 @@ export const AboutPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="rounded-lg bg-[#16223d]/60 border border-[#1f3056] p-3.5 space-y-1.5">
+          <div className="rounded-lg bg-white border border-[#E2E8E3] p-3.5 space-y-1.5">
             <div className="font-bold text-slate-100 flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-amber-400" />
               <span>Academic Prototype Scope</span>
@@ -110,7 +110,7 @@ export const AboutPage: React.FC = () => {
       </div>
 
       {/* Phase 1 Scope Boundary */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-2 text-xs text-slate-300 leading-relaxed">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-2 text-xs text-[#64736A] leading-relaxed">
         <h4 className="font-bold text-slate-100 flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-cyan-400" />
           <span>Phase 1 Scope Boundary</span>

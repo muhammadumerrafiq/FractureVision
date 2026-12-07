@@ -62,6 +62,42 @@ class AnalyzeResponse(BaseModel):
     disclaimer: str
 
 
+class BatchItemResult(BaseModel):
+    item_id: str
+    filename: str
+    region: str
+    success: bool
+    error_message: Optional[str] = None
+    result: Optional[AnalyzeResponse] = None
+    category: str = "possible_fracture"  # "possible_fracture" | "no_fracture_detected" | "low_confidence" | "failed_analysis" | "out_of_scope"
+    category_label: str = "Possible Fracture Detected"
+    explanation: str = ""
+    routing_pathway: str = "AI-Assisted Doctor Review"
+    annotated_image: Optional[str] = None
+    original_image: Optional[str] = None
+    detection_count: int = 0
+    highest_confidence: Optional[float] = None
+    inference_time: float = 0.0
+    boxes: List[DetectionItem] = Field(default_factory=list)
+
+
+class BatchAnalyzeSummary(BaseModel):
+    total_images: int
+    successful_count: int
+    failed_count: int
+    detected_fracture_count: int
+    no_detection_count: int
+    low_confidence_count: int
+    failed_analysis_count: int = 0
+    out_of_scope_count: int = 0
+    total_batch_inference_time: float
+
+
+class BatchAnalyzeResponse(BaseModel):
+    summary: BatchAnalyzeSummary
+    items: List[BatchItemResult]
+
+
 class ProcessImageResponse(BaseModel):
     operation: str
     image_data: str

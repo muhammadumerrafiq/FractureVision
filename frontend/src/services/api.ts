@@ -1,57 +1,76 @@
-import type { HealthStatus, ModelInfo, AnalyzeResponse } from '../types';
+import type {
+  HealthStatus,
+  ModelInfo,
+  AnalyzeResponse,
+  ABMRunRequest,
+  ABMRunResponse,
+  BatchAnalyzeResponse,
+} from '../types';
 
 const API_BASE = '/api';
 
 export async function getHealth(): Promise<HealthStatus> {
   const res = await fetch(`${API_BASE}/health`);
-  if (!res.ok) {
-    throw new Error(`Failed to check health: ${res.statusText}`);
-  }
+  if (!res.ok) throw new Error(`Failed to check health: ${res.statusText}`);
   return res.json();
 }
 
 export async function getModelInfo(): Promise<ModelInfo> {
   const res = await fetch(`${API_BASE}/model-info`);
+  if (!res.ok) throw new Error(`Failed to fetch model info: ${res.statusText}`);
+  return res.json();
+}
+
+export async function analyzeXray(file: File, region: 'Hand' | 'Leg', confidence?: number, iou?: number): Promise<AnalyzeResponse> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('region', region);
+  if (confidence !== undefined) formData.append('confidence', confidence.toString());
+  if (iou !== undefined) formData.append('iou', iou.toString());
+  const res = await fetch(`${API_BASE}/analyze`, { method: 'POST', body: formData });
   if (!res.ok) {
-    throw new Error(`Failed to fetch model info: ${res.statusText}`);
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      if (body.detail) detail = body.detail;
+    } catch {}
+    throw new Error(detail);
   }
   return res.json();
 }
 
-export async function analyzeXray(
-  file: File,
-  region: 'Hand' | 'Leg',
+export async function analyzeXrayBatch(
+  filesOrDualPayload: File[] | { handFiles?: File[]; legFiles?: File[]; generalFiles?: File[]; regionMap?: Record<string, 'Hand' | 'Leg'> },
+  regionMap?: Record<string, 'Hand' | 'Leg'>,
+  defaultRegion: 'Hand' | 'Leg' = 'Hand',
   confidence?: number,
-  iou?: number
-): Promise<AnalyzeResponse> {
+  iou?: number,
+): Promise<BatchAnalyzeResponse> {
   const formData = new FormData();
-  formData.append('file', file);
-  formData.append('region', region);
-  if (confidence !== undefined) {
-    formData.append('confidence', confidence.toString());
+  if (Array.isArray(filesOrDualPayload)) {
+    filesOrDualPayload.forEach((file) => formData.append('files', file));
+    if (regionMap) formData.append('regions_json', JSON.stringify(regionMap));
+    formData.append('default_region', defaultRegion);
+  } else {
+    const { handFiles = [], legFiles = [], generalFiles = [], regionMap: dualRegionMap } = filesOrDualPayload;
+    handFiles.forEach((file) => formData.append('hand_files', file));
+    legFiles.forEach((file) => formData.append('leg_files', file));
+    generalFiles.forEach((file) => formData.append('files', file));
+    const combinedMap = dualRegionMap || regionMap;
+    if (combinedMap) formData.append('regions_json', JSON.stringify(combinedMap));
+    formData.append('default_region', defaultRegion);
   }
-  if (iou !== undefined) {
-    formData.append('iou', iou.toString());
-  }
-
-  const res = await fetch(`${API_BASE}/analyze`, {
-    method: 'POST',
-    body: formData,
-  });
-
+  if (confidence !== undefined) formData.append('confidence', confidence.toString());
+  if (iou !== undefined) formData.append('iou', iou.toString());
+  const res = await fetch(`${API_BASE}/analyze/batch`, { method: 'POST', body: formData });
   if (!res.ok) {
-    let errorDetail = res.statusText;
+    let detail = res.statusText;
     try {
-      const errJson = await res.json();
-      if (errJson.detail) {
-        errorDetail = errJson.detail;
-      }
-    } catch {
-      // fallback
-    }
-    throw new Error(errorDetail);
+      const body = await res.json();
+      if (body.detail) detail = body.detail;
+    } catch {}
+    throw new Error(detail);
   }
-
   return res.json();
 }
 
@@ -61,11 +80,7 @@ export async function downloadPdfReport(result: AnalyzeResponse): Promise<void> 
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(result),
   });
-
-  if (!res.ok) {
-    throw new Error('Failed to generate PDF report from server.');
-  }
-
+  if (!res.ok) throw new Error('Failed to generate PDF report from server.');
   const blob = await res.blob();
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -83,11 +98,7 @@ export async function downloadJsonReport(result: AnalyzeResponse): Promise<void>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(result),
   });
-
-  if (!res.ok) {
-    throw new Error('Failed to generate JSON report from server.');
-  }
-
+  if (!res.ok) throw new Error('Failed to generate JSON report from server.');
   const blob = await res.blob();
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -97,4 +108,21 @@ export async function downloadJsonReport(result: AnalyzeResponse): Promise<void>
   a.click();
   a.remove();
   window.URL.revokeObjectURL(url);
+}
+
+export async function runFractureABM(payload: ABMRunRequest): Promise<ABMRunResponse> {
+  const res = await fetch(`${API_BASE}/abm/run`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const body = await res.json();
+      detail = body.detail || detail;
+    } catch {}
+    throw new Error(`Failed to run agent simulation: ${detail}`);
+  }
+  return res.json();
 }

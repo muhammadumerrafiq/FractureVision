@@ -78,8 +78,8 @@ export const CVViewsTabs: React.FC<CVViewsTabsProps> = ({
               onClick={() => onSelectView(tab.id)}
               className={`flex flex-col items-start p-2.5 rounded-lg border text-left transition-all ${
                 isActive
-                  ? 'bg-cyan-500/15 border-cyan-500/50 shadow-sm text-cyan-300'
-                  : 'bg-[#0d1527] border-[#1f3056] text-slate-400 hover:text-slate-200 hover:bg-[#16223d]'
+                  ? 'bg-[#E5F2EB] border-[#CFE2D7] text-[#26735B]'
+                  : 'bg-white border-[#E2E8E3] text-[#64736A] hover:text-[#202923] hover:bg-[#F8FAF8]'
               }`}
             >
               <div className="flex items-center gap-1.5 w-full">
@@ -95,7 +95,7 @@ export const CVViewsTabs: React.FC<CVViewsTabsProps> = ({
       </div>
 
       {/* Methodology Clarification Notice */}
-      <div className="text-[11px] text-slate-400 px-3 py-1.5 rounded-md bg-[#0a0f1d] border border-[#1f3056]/60 flex items-center justify-between">
+      <div className="text-[11px] text-[#64736A] px-3 py-1.5 rounded-md bg-[#F8FAF8] border border-[#E2E8E3] flex items-center justify-between">
         <span>
           <b className="text-slate-300">Modular CV Pipeline:</b> YOLOv8s runs strictly on the original radiograph. Image processing views are computed via OpenCV for visualization only.
         </span>

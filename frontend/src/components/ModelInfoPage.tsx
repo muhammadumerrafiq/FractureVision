@@ -27,7 +27,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header Info Banner */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-6 space-y-2">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white p-6 space-y-2">
         <div className="flex items-center gap-2">
           <Cpu className="h-5 w-5 text-cyan-400" />
           <h2 className="text-xl font-bold text-slate-100">
@@ -44,7 +44,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
       {/* Verified Configuration Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Architecture & Weights */}
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-3">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Model Architecture</span>
             <Layers className="h-4 w-4 text-cyan-400" />
@@ -70,7 +70,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
         </div>
 
         {/* Classes & Regions */}
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-3">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Classes &amp; Anatomy</span>
             <Database className="h-4 w-4 text-cyan-400" />
@@ -96,7 +96,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
         </div>
 
         {/* Inference Sliders Controller */}
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-4">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Thresholds</span>
             <Settings className="h-4 w-4 text-cyan-400" />
@@ -115,7 +115,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
               step="0.01"
               value={activeConfidence}
               onChange={(e) => onUpdateThresholds(parseFloat(e.target.value), activeIoU)}
-              className="w-full accent-cyan-400 h-1.5 bg-[#1f3056] rounded-lg cursor-pointer"
+              className="h-1.5 w-full cursor-pointer rounded-lg bg-[#E2E8E3] accent-[#26735B]"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-mono">
               <span>0.05</span>
@@ -137,7 +137,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
               step="0.05"
               value={activeIoU}
               onChange={(e) => onUpdateThresholds(activeConfidence, parseFloat(e.target.value))}
-              className="w-full accent-cyan-400 h-1.5 bg-[#1f3056] rounded-lg cursor-pointer"
+              className="h-1.5 w-full cursor-pointer rounded-lg bg-[#E2E8E3] accent-[#26735B]"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-mono">
               <span>0.10</span>
@@ -149,8 +149,8 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
       </div>
 
       {/* Held-out Test Set Real Numbers Table */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#1f3056] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E2E8E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -168,7 +168,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
         {evalData && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#16223d] text-slate-300 font-semibold border-b border-[#1f3056]">
+              <thead className="bg-[#F8FAF8] text-[#202923] font-semibold border-b border-[#E2E8E3]">
                 <tr>
                   <th className="px-4 py-3">Subset</th>
                   <th className="px-4 py-3">Total Images</th>
@@ -182,9 +182,9 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
                   <th className="px-4 py-3">F1</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1f3056]/60 font-mono text-slate-300">
+              <tbody className="divide-y divide-[#E2E8E3] font-mono text-[#202923]">
                 {/* Overall */}
-                <tr className="hover:bg-[#16223d]/40 transition-colors">
+                <tr className="transition-colors hover:bg-[#F8FAF8]">
                   <td className="px-4 py-3 font-sans font-bold text-cyan-300">Overall</td>
                   <td className="px-4 py-3">{evalData.overall.n_images || 522}</td>
                   <td className="px-4 py-3">{evalData.overall.n_fractured_images || 98} / {evalData.overall.n_normal_images || 424}</td>
@@ -202,7 +202,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
                 </tr>
 
                 {/* Hand */}
-                <tr className="hover:bg-[#16223d]/40 transition-colors">
+                <tr className="transition-colors hover:bg-[#F8FAF8]">
                   <td className="px-4 py-3 font-sans font-bold text-blue-300">Hand</td>
                   <td className="px-4 py-3">{evalData.hand.n_images || 206}</td>
                   <td className="px-4 py-3">{evalData.hand.n_fractured_images || 58} / {evalData.hand.n_normal_images || 148}</td>
@@ -220,7 +220,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
                 </tr>
 
                 {/* Leg */}
-                <tr className="hover:bg-[#16223d]/40 transition-colors">
+                <tr className="transition-colors hover:bg-[#F8FAF8]">
                   <td className="px-4 py-3 font-sans font-bold text-emerald-300">Leg</td>
                   <td className="px-4 py-3">{evalData.leg.n_images || 316}</td>
                   <td className="px-4 py-3">{evalData.leg.n_fractured_images || 40} / {evalData.leg.n_normal_images || 276}</td>
@@ -243,7 +243,7 @@ export const ModelInfoPage: React.FC<ModelInfoPageProps> = ({
       </div>
 
       {/* Methodological Context Note */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-5 space-y-2 text-xs text-slate-300 leading-relaxed">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white p-5 space-y-2 text-xs text-[#64736A] leading-relaxed">
         <h4 className="font-bold text-slate-100 flex items-center gap-2">
           <AlertCircle className="h-4 w-4 text-cyan-400" />
           <span>Evaluation Methodology</span>

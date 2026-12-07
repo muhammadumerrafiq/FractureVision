@@ -6,18 +6,32 @@ import { XRayAnalysisPage } from './components/XRayAnalysisPage';
 import { HistoryPage } from './components/HistoryPage';
 import { ModelInfoPage } from './components/ModelInfoPage';
 import { AboutPage } from './components/AboutPage';
+import { ABMPage } from './components/abm/ABMPage';
+import { AppLoadingScreen } from './components/AppLoadingScreen';
 import type { 
   ActiveTab, 
   HealthStatus, 
   ModelInfo, 
   AnalyzeResponse, 
-  AnalysisHistoryRecord 
+  AnalysisHistoryRecord,
+  ThemeMode,
 } from './types';
 import { getHealth, getModelInfo } from './services/api';
+
+const THEME_STORAGE_KEY = 'fracturevision-theme';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [appInitializing, setAppInitializing] = useState<boolean>(true);
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (error) {
+      console.warn('Unable to read the saved theme preference.', error);
+      return 'light';
+    }
+  });
 
   // Server state
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -32,6 +46,15 @@ export const App: React.FC = () => {
 
   // Current active result to show in analysis tab (when opened from history or fresh)
   const [activeResult, setActiveResult] = useState<AnalyzeResponse | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      console.warn('Unable to save the theme preference.', error);
+    }
+  }, [theme]);
 
   // Fetch initial health & model info
   useEffect(() => {
@@ -54,6 +77,10 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         console.error("Model info fetch error:", err);
+      } finally {
+        setTimeout(() => {
+          if (mounted) setAppInitializing(false);
+        }, 600);
       }
     }
 
@@ -100,8 +127,12 @@ export const App: React.FC = () => {
     setActiveIoU(iou);
   };
 
+  if (appInitializing) {
+    return <AppLoadingScreen message="Initializing Orthopedic Medical Imaging & Simulation Platform..." />;
+  }
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#080d1a] text-slate-100 font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F5F7F4] text-[#202923] font-sans">
       {/* Collapsible Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -120,10 +151,12 @@ export const App: React.FC = () => {
           onNavigateToAnalysis={() => setActiveTab('analysis')}
           health={health}
           modelInfo={modelInfo}
+          theme={theme}
+          onToggleTheme={() => setTheme((current) => current === 'light' ? 'dark' : 'light')}
         />
 
         {/* Scrollable View Container */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#080d1a]">
+        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6 bg-[#F5F7F4]">
           {activeTab === 'overview' && (
             <OverviewPage
               modelInfo={modelInfo}
@@ -138,8 +171,11 @@ export const App: React.FC = () => {
               activeIoU={activeIoU}
               onUpdateThresholds={handleUpdateThresholds}
               initialResult={activeResult}
+              onNavigateToSimulation={() => setActiveTab('simulation')}
             />
           )}
+
+          {activeTab === 'simulation' && <ABMPage cvResult={activeResult} />}
 
           {activeTab === 'history' && (
             <HistoryPage

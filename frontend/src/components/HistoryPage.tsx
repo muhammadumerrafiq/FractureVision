@@ -22,7 +22,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header Banner */}
-      <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-[#E2E8E3] bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <History className="h-5 w-5 text-cyan-400" />
@@ -47,7 +47,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
       </div>
 
       {/* Session Cleared on Refresh Notice */}
-      <div className="rounded-lg border border-[#1f3056] bg-[#16223d]/50 p-3 text-xs text-slate-400 flex items-center gap-2">
+      <div className="rounded-lg border border-[#E2E8E3] bg-[#F8FAF8] p-3 text-xs text-[#64736A] flex items-center gap-2">
         <AlertCircle className="h-4 w-4 text-cyan-400 shrink-0" />
         <span>
           <b className="text-slate-200">Session-only memory:</b> No external database is used. Analysis history exists in browser memory only and will be cleared when the page is reloaded or closed.
@@ -56,7 +56,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
 
       {/* History Table or Empty State */}
       {history.length === 0 ? (
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] p-12 text-center space-y-3">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white p-12 text-center space-y-3">
           <Clock className="h-10 w-10 text-slate-500 mx-auto" />
           <h3 className="text-base font-semibold text-slate-200">
             No analyses recorded yet
@@ -66,10 +66,10 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-[#1f3056] bg-[#0d1527] overflow-hidden">
+        <div className="rounded-xl border border-[#E2E8E3] bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#16223d] text-slate-400 font-semibold border-b border-[#1f3056]">
+              <thead className="bg-[#F8FAF8] text-[#64736A] font-semibold border-b border-[#E2E8E3]">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Filename</th>
@@ -83,7 +83,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
               </thead>
               <tbody className="divide-y divide-[#1f3056]/60 text-slate-300 font-mono">
                 {history.map((rec) => (
-                  <tr key={rec.id} className="hover:bg-[#16223d]/40 transition-colors">
+                  <tr key={rec.id} className="hover:bg-[#F8FAF8] transition-colors">
                     <td className="px-4 py-3 text-slate-400 text-[11px]">
                       {rec.timestamp}
                     </td>
@@ -91,7 +91,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                       {rec.filename}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 rounded bg-[#16223d] border border-[#1f3056] text-[11px] text-cyan-300">
+                      <span className="px-2 py-0.5 rounded bg-[#E5F2EB] border border-[#CFE2D7] text-[11px] text-[#26735B]">
                         {rec.region}
                       </span>
                     </td>
@@ -100,12 +100,12 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                         className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold ${
                           rec.detection_count > 0
                             ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                            : 'bg-slate-700/40 text-slate-300 border border-slate-600'
+                            : 'border border-[#E2E8E3] bg-[#F8FAF8] text-[#64736A]'
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            rec.detection_count > 0 ? 'bg-cyan-400' : 'bg-slate-400'
+                            rec.detection_count > 0 ? 'bg-[#26735B]' : 'bg-[#758078]'
                           }`}
                         />
                         {rec.status}
@@ -125,7 +125,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                     <td className="px-4 py-3 text-right font-sans">
                       <button
                         onClick={() => onSelectRecord(rec)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#16223d] hover:bg-cyan-600 hover:text-slate-950 border border-[#1f3056] text-xs font-medium text-cyan-300 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:bg-[#E5F2EB] border border-[#E2E8E3] text-xs font-medium text-[#26735B] transition-colors"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>View Result</span>

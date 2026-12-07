@@ -99,20 +99,20 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative flex flex-col rounded-xl border border-[#1f3056] bg-[#080d1a] overflow-hidden select-none ${
+      className={`relative flex flex-col rounded-xl border border-[#E2E8E3] bg-[#202923] overflow-hidden select-none ${
         isFullscreen ? 'h-screen w-screen p-4' : 'h-[540px]'
       }`}
     >
       {/* Top Floating Control Bar */}
       <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
         {/* Toggle Original vs Annotated View */}
-        <div className="pointer-events-auto flex items-center rounded-lg bg-[#0d1527]/90 backdrop-blur border border-[#1f3056] p-1 shadow-md">
+        <div className="pointer-events-auto flex items-center rounded-lg bg-white border border-[#E2E8E3] p-1 shadow-md">
           <button
             onClick={onToggleAnnotated}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
               isAnnotatedActive
-                ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-[#E5F2EB] text-[#26735B] border border-[#CFE2D7] shadow-sm'
+                : 'text-[#64736A] hover:text-[#202923]'
             }`}
           >
             {isAnnotatedActive ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -121,42 +121,42 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
         </div>
 
         {/* Zoom & Pan HUD Controls */}
-        <div className="pointer-events-auto flex items-center rounded-lg bg-[#0d1527]/90 backdrop-blur border border-[#1f3056] p-1 shadow-md gap-1">
+        <div className="pointer-events-auto flex items-center rounded-lg bg-white border border-[#E2E8E3] p-1 shadow-md gap-1">
           <button
             onClick={handleZoomOut}
-            className="p-1.5 rounded hover:bg-[#16223d] text-slate-400 hover:text-slate-200"
+            className="p-1.5 rounded hover:bg-[#F8FAF8] text-[#64736A] hover:text-[#202923]"
             title="Zoom Out (-)"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
-          <span className="px-1.5 text-[11px] font-mono text-slate-300 w-12 text-center">
+          <span className="w-12 px-1.5 text-center font-mono text-[11px] text-[#202923]">
             {Math.round(zoom * 100)}%
           </span>
           <button
             onClick={handleZoomIn}
-            className="p-1.5 rounded hover:bg-[#16223d] text-slate-400 hover:text-slate-200"
+            className="rounded p-1.5 text-[#64736A] hover:bg-[#F8FAF8] hover:text-[#202923]"
             title="Zoom In (+)"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
-          <div className="h-4 w-[1px] bg-[#1f3056] mx-0.5" />
+          <div className="mx-0.5 h-4 w-[1px] bg-[#E2E8E3]" />
           <button
             onClick={handleReset}
-            className="p-1.5 rounded hover:bg-[#16223d] text-slate-400 hover:text-slate-200"
+            className="rounded p-1.5 text-[#64736A] hover:bg-[#F8FAF8] hover:text-[#202923]"
             title="Reset View"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
           <button
             onClick={toggleFullscreen}
-            className="p-1.5 rounded hover:bg-[#16223d] text-slate-400 hover:text-slate-200"
+            className="rounded p-1.5 text-[#64736A] hover:bg-[#F8FAF8] hover:text-[#202923]"
             title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
           <button
             onClick={handleDownloadActiveImage}
-            className="p-1.5 rounded hover:bg-[#16223d] text-slate-400 hover:text-slate-200"
+            className="rounded p-1.5 text-[#64736A] hover:bg-[#F8FAF8] hover:text-[#202923]"
             title="Download Active View Image"
           >
             <Download className="h-4 w-4" />
@@ -187,7 +187,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({
 
       {/* Bottom Info Status Tag */}
       <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
-        <span className="px-2.5 py-1 rounded-md bg-[#0d1527]/80 backdrop-blur border border-[#1f3056] text-[10px] font-mono text-slate-400">
+        <span className="px-2.5 py-1 rounded-md bg-white border border-[#E2E8E3] text-[10px] text-[#64736A]">
           {filename} | Scaled: {Math.round(zoom * 100)}% {zoom > 1 ? '(Click & Drag to pan)' : ''}
         </span>
       </div>
