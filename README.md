@@ -1,12 +1,13 @@
 # FractureVision
 
-**Region-Aware Bone Fracture Detection Using Computer Vision**
+**Region-Aware Bone Fracture Detection and AI-Assisted Orthopedic Workflow Simulation**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6.svg)](https://www.typescriptlang.org/)
 [![YOLOv8s](https://img.shields.io/badge/Model-Ultralytics%20YOLOv8s-00FFFF.svg)](https://docs.ultralytics.com/)
+[![ABM Multi-Agent](https://img.shields.io/badge/Simulation-Discrete--Event%20ABM-purple.svg)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
@@ -454,20 +455,194 @@ FractureVision is deliberately bounded as a **Computer Vision Phase 1 prototype*
 
 ---
 
-## 20. Future Development & Planned ABM Integration
+## 20. Component B: Agent-Based Modeling (ABM) Module
 
-FractureVision is designed with modular architectural separation to support a multi-phase research trajectory:
+Component B integrates a discrete-time multi-agent simulation simulating an AI-assisted orthopedic clinic. The simulation assesses the quantitative operational impact of deploying deep learning X-ray screening on patient waiting times, doctor workloads, queue bottlenecks, and clinic throughput.
 
-- **Planned Agent-Based Modeling (ABM) Integration:**  
-  *Agent-Based Modeling is planned for a future development phase and is not part of the current implementation.*  
-  Future phases will utilize the structured `abm_payload` emitted by the current `/api/analyze` endpoint (containing severity estimation, confidence percentiles, and anatomical classification) to simulate emergency department patient flow, trauma bay queuing, and diagnostic throughput under agent-driven operational constraints.
-- **Multi-Class Anatomical Segmentation:** Expanding detection beyond bounding boxes to instance segmentation masks depicting fracture lines and displaced bone fragments.
-- **Cross-Institutional Validation:** Training on multi-center radiographic databases (e.g., MURA, VinDr) to evaluate out-of-distribution robustness.
-- **Radiologist-in-the-Loop Feedback:** Implementing an interactive annotation review loop for human verification and active learning dataset refinement.
+```mermaid
+flowchart TD
+    PA[Patient Arrival] --> REG[Registration & Radiograph Submission]
+    REG --> AI[AI Screening Agent<br/>YOLOv8s Confidence Evaluation]
+    
+    AI -->|Confidence >= Threshold| PATH_A[Pathway A: AI-Assisted Review Queue]
+    AI -->|Confidence < Threshold / No Detection| PATH_B[Pathway B: Manual Review Queue]
+    
+    PATH_A --> TRIAGE[Triage Agent<br/>Priority: High / Normal / Low]
+    PATH_B --> TRIAGE
+    
+    TRIAGE --> COORD[Clinic Coordinator Agent<br/>Workload Balancing & Queue Intervention]
+    
+    COORD --> DOC1[Doctor Agent D01]
+    COORD --> DOC2[Doctor Agent D02]
+    COORD --> DOC3[Doctor Agent D0N]
+    
+    DOC1 --> DEC{Simulated Clinical Decision}
+    DOC2 --> DEC
+    DOC3 --> DEC
+    
+    DEC -->|Follow-up Required| FOLL[Follow-up Agent<br/>Appointment Scheduling]
+    DEC -->|Case Resolved| DONE[Discharged & Completed]
+    FOLL --> DONE
+```
+
+### 20.1 The Six Independent Autonomous Agents
+
+The simulation engine models six specialized, interacting agents:
+
+| Agent | Role & Class | Key Responsibilities & Behaviors |
+| :--- | :--- | :--- |
+| **1. Patient Agent** | `PatientAgent` | Represents an individual patient visiting the clinic. Tracks arrival time, anatomical region (Hand/Leg), radiograph submission, queue wait time, consultation start/end, and total clinic turnaround time. Maintains state machine: `Arriving` &rarr; `Registered` &rarr; `Awaiting Screening` &rarr; `Awaiting Review` &rarr; `Under Consultation` &rarr; `Awaiting Follow-up` &rarr; `Completed`. Clearly distinguishes between `Actual CV` and `Synthetic` cases. |
+| **2. AI Screening Agent** | `AIScreeningAgent` | Embodies the trained YOLOv8s object detection model. Receives radiograph cases and applies confidence-based routing against the operating threshold (default $0.23$). Routes cases to Pathway A (AI-Assisted) or Pathway B (Manual Review). In Scenario 1 (Manual), AI screening is bypassed. Crucial clinical principle: Absence of detection does NOT declare a patient fracture-free; negative screens route to doctor assessment. |
+| **3. Triage Agent** | `TriageAgent` | Evaluates case urgency score (acute trauma vs. routine) and wait-time escalation. Assigns workflow priorities (`High`, `Normal`, `Low`) and places patients into designated queues. Implements wait-time escalation in Scenario 3: patients waiting $> 30$ minutes are escalated to High priority. |
+| **4. Doctor Agent** | `DoctorAgent` | Represents orthopedic specialists (e.g., D01, D02, D03). Maintains status (`Available`, `Busy`), assigned cases, and cumulative busy minutes. Conducts consultations: AI-assisted reviews take less duration ($\approx 8\text{m}$) because candidate localization is pre-annotated, whereas manual reviews require full unassisted inspection ($\approx 16\text{m}$). Records simulated decisions from 7 standardized clinical outcomes. |
+| **5. Clinic Coordinator Agent** | `ClinicCoordinatorAgent` | The central operational orchestrator. Monitors queue lengths and doctor availability. In Scenario 1 & 2: assigns cases sequentially. In Scenario 3 (Dynamic Management): performs active workload balancing (assigns to doctor with lowest cumulative workload), detects manual review bottlenecks ($\ge 3$ queued), and prioritizes idle doctors to clear congested queues. |
+| **6. Follow-up Agent** | `FollowupAgent` | Manages post-consultation workflow. Receives patients whose simulated consultation indicated ongoing care (cast checks, 2-week healing reassessment, specialty referrals). Schedules simulated appointments and finalizes case discharge records. |
+
+### 20.2 Agent Interaction & Event Communication System
+
+Agents communicate through an asynchronous event-driven bus (`EventManager`). Every transition emits a structured event:
+
+- `PATIENT_ARRIVED` / `PATIENT_REGISTERED`
+- `XRAY_SUBMITTED`
+- `AI_ANALYSIS_STARTED` / `AI_ANALYSIS_COMPLETED`
+- `AI_ASSISTED_CASE` / `MANUAL_REVIEW_REQUIRED`
+- `CASE_PRIORITIZED`
+- `DOCTOR_ASSIGNED`
+- `CONSULTATION_STARTED` / `CONSULTATION_COMPLETED`
+- `ADDITIONAL_ASSESSMENT_REQUIRED`
+- `FOLLOWUP_SCHEDULED` / `PATIENT_COMPLETED`
+- `COORDINATOR_REBALANCING`
+
+Every event contains `event_id`, `timestamp` (simulated minute), `patient_id`, `case_id`, `source_agent`, `target_agent`, human-readable `message`, and structured payload data.
+
+### 20.3 Three Research Simulation Scenarios
+
+The academic core of Component B evaluates three controlled scenarios run across identical patient cohorts and seeds:
+
+1. **Scenario 1: Traditional Manual Clinic (Baseline)**
+   - No automated AI screening.
+   - 100% of cases require thorough, unassisted manual radiograph inspection by doctors ($\approx 16\text{m}$).
+   - Static FIFO queue assignment.
+2. **Scenario 2: AI-Assisted Clinic**
+   - YOLOv8s AI screening categorizes cases.
+   - High-confidence detections route to AI-assisted review ($\approx 8\text{m}$ consultation duration).
+   - Low-confidence and negative detections route to manual doctor review.
+   - Static doctor assignment.
+3. **Scenario 3: AI-Assisted + Dynamic Resource Management (Optimized)**
+   - Combines AI screening with dynamic Clinic Coordinator optimization.
+   - Workload balancing across doctors prevents specialist burnout.
+   - Dynamic doctor reallocation when the manual review queue backs up.
+   - Dynamic priority escalation for overdue waiting patients ($> 30\text{m}$).
+
+### 20.4 Real Quantitative Metrics & Mathematical Formulations
+
+Metrics are calculated directly from simulation state and event timelines:
+
+- **Patient Waiting Time ($W_i$):**
+  $$W_i = T_{\text{consultation\_start}} - T_{\text{queue\_entry}}$$
+- **Average Waiting Time ($\bar{W}$):**
+  $$\bar{W} = \frac{1}{N} \sum_{i=1}^{N} W_i$$
+- **Total Clinic Turnaround Time ($C_i$):**
+  $$C_i = T_{\text{discharge}} - T_{\text{arrival}}$$
+- **Doctor Utilization ($\eta_{\text{doctor}}$):**
+  $$\eta_{\text{doctor}} = \left( \frac{\sum_{d=1}^{D} \text{busy\_minutes}_d}{D \times T_{\text{elapsed}}} \right) \times 100\%$$
+- **Manual Review Burden ($\rho_{\text{manual}}$):**
+  $$\rho_{\text{manual}} = \left( \frac{N_{\text{manual}}}{N_{\text{screened}}} \right) \times 100\%$$
+
+### 20.5 Rule-Based Recommendation Engine
+
+The simulation incorporates a dynamic heuristic recommendation engine that evaluates real-time metrics and generates actionable operational recommendations:
+
+- **Manual Review Bottleneck:** Activated when manual review queue $\ge 4$ patients. Recommends reallocating additional doctor capacity.
+- **Doctor Workload Imbalance:** Activated when busy-time variance between doctors $\ge 25\text{m}$. Recommends redistributing incoming cases.
+- **High Waiting Time:** Activated when average wait time $> 25\text{m}$. Recommends increasing staffing or optimizing screening parameters.
+- **High Manual Review Proportion:** Activated when manual routing $\ge 70\%$ of cohort. Recommends checking AI confidence calibration.
+- **Resource Idling:** Activated when doctors are available while queue length $> 0$. Recommends triggering coordinator queue intake.
+- **Follow-up Accumulation:** Activated when pending follow-up queue $\ge 5$ cases. Recommends allocating additional administrative throughput.
+
+### 20.6 CV-to-ABM Seamless Integration
+
+Users analyzing an X-ray radiograph on the **X-ray Analysis** page can click **"Send to Workflow Simulation"**. The application automatically:
+1. Formats the full YOLOv8s output (bounding boxes, highest confidence, average confidence, anatomical region, latency).
+2. Calls `POST /api/simulation/add-cv-case`.
+3. Creates an active `PatientAgent` tagged with `CaseSource.ACTUAL_CV` (badged as `[Real CV]`).
+4. Enqueues the patient into the live simulation alongside synthetic cases, allowing direct observation of how real clinical cases navigate screening, triage, doctor review, and follow-up.
+
+### 20.7 Multi-Image Batch X-ray Analysis
+
+FractureVision supports seamless batch evaluation of multiple musculoskeletal radiographs simultaneously:
+- **Batch Staging & Validation:** Drag-and-drop or multi-select multiple JPG/PNG images with automated file validation, thumbnail grid preview, and size calculation.
+- **Anatomical Region Assignment:** Set a global default region (`Hand` or `Leg`) for the entire cohort with granular per-image manual overrides.
+- **Single-Click Batch Inference:** The existing YOLOv8s FracAtlas weights execute across all valid images via `POST /api/analyze/batch` with individual error isolation.
+- **Interactive Batch Explorer:** Filter and search results across detected fractures, negatives, ambiguous cases (<50% confidence), and failures.
+- **Deep Multi-View Modal Inspector:** Click "Inspect" on any batch result to open the full OpenCV filter suite (Grayscale, CLAHE, Denoising, Canny), detection coordinate tables, and ReportLab PDF export.
+- **Idempotent Batch Simulation Transfer:** Send all or selected verified batch cases into the Agent-Based Modeling clinic simulation together via `POST /api/simulation/add-cv-cases-batch`.
+
+### 20.8 Interactive Visual Orthopedic Clinic Simulation Canvas
+
+Replacing static, text-heavy views, FractureVision features a 2D interactive clinical floorplan canvas:
+- **7 Clinical Workflow Zones:**
+  1. *Patient Reception & Intake Area* (arrival and registration)
+  2. *AI Screening Station* (YOLOv8s screener with confidence calibration)
+  3. *Fast-Track AI Review Queue* (high-confidence positive & negative cases)
+  4. *Manual Review Station* (senior radiologist secondary evaluation for ambiguous cases)
+  5. *Doctor Consultation Suites* (interactive suites with live status lights, time remaining countdowns, and active patient avatars)
+  6. *Follow-Up Lounge* (post-care instructions and imaging reassessment)
+  7. *Completed / Discharged Archive* (discharged patient records)
+- **Animated Patient Avatars:** Color-coded patient tokens reflecting real CV cases (cyan glowing indicator), positive fractures (rose), and negatives (emerald). Clickable tokens open the `PatientDetailModal` displaying full bounding boxes, waiting time, assigned doctor, and clinical decision rationale.
+- **Clinical Next-Step Guidance:** Plain-language clinical decision pathways explaining triage routing for high-confidence, ambiguous, and routine cases.
+- **View Switcher:** Seamlessly switch between Interactive Canvas, Doctor Workloads, Patient Roster, Multi-Agent Telemetry Stream, and Quantitative Analytics.
 
 ---
 
-## 21. Academic & Research Disclaimer
+## 21. How to Run the Application
+
+### Prerequisites
+
+- Python 3.10+ (tested on Python 3.14.7)
+- Node.js 18+ and npm 9+
+- Modern Web Browser (Chrome, Firefox, Edge, Safari)
+
+### 1. Backend Server Setup
+
+```bash
+# Navigate to repository root
+cd FractureVision
+
+# Install Python dependencies
+python -m pip install -r requirements.txt
+
+# Start FastAPI backend server
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+The API will be available at `http://127.0.0.1:8000` (Interactive Swagger Docs at `http://127.0.0.1:8000/docs`).
+
+### 2. Frontend User Interface Setup
+
+```bash
+# In a separate terminal, navigate to frontend
+cd frontend
+
+# Install Node dependencies (if needed)
+npm install
+
+# Start Vite development server
+npm run dev
+```
+
+Open your browser to `http://localhost:5173`.
+
+### 3. Running Automated Tests
+
+```bash
+# Run complete test suite (agent unit tests, simulation tests, scenario comparison, API tests)
+python -m pytest tests/ -v
+```
+
+---
+
+## 22. Academic & Research Disclaimer
 
 This project is an academic research demonstration developed strictly for technical evaluation and educational analysis.
 
@@ -485,3 +660,4 @@ DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+

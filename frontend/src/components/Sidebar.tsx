@@ -8,7 +8,8 @@ import {
   ChevronLeft, 
   ChevronRight, 
   ShieldAlert,
-  Server
+  Server,
+  Workflow
 } from 'lucide-react';
 import type { ActiveTab, HealthStatus } from '../types';
 
@@ -30,6 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems = [
     { id: 'overview' as ActiveTab, label: 'Overview', icon: Activity },
     { id: 'analysis' as ActiveTab, label: 'X-ray Analysis', icon: ScanLine },
+    { id: 'simulation' as ActiveTab, label: 'Orthopedic Simulation', icon: Workflow },
     { id: 'history' as ActiveTab, label: 'Analysis History', icon: History },
     { id: 'model-info' as ActiveTab, label: 'Model Information', icon: Cpu },
     { id: 'about' as ActiveTab, label: 'About Project', icon: Info },
@@ -53,8 +55,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className="font-semibold text-sm text-slate-100 tracking-tight whitespace-nowrap">
                   FractureVision
                 </span>
-                <span className="text-[10px] text-cyan-400 font-mono tracking-wider uppercase">
-                  CV Phase 1
+                <span className="text-[10px] text-[#167D83] font-mono tracking-wider uppercase font-bold">
+                  Orthopedic AI & ABM
                 </span>
               </div>
             </div>
@@ -100,6 +102,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {!collapsed && item.id === 'analysis' && (
                   <span className="ml-auto rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-mono text-cyan-300 border border-cyan-500/30">
                     Core
+                  </span>
+                )}
+                {!collapsed && item.id === 'simulation' && (
+                  <span className="ml-auto rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-mono text-purple-300 border border-purple-500/30">
+                    ABM
                   </span>
                 )}
               </button>

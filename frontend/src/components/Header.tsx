@@ -18,6 +18,10 @@ const TAB_TITLES: Record<ActiveTab, { title: string; subtitle: string }> = {
     title: 'X-ray Radiograph Analysis',
     subtitle: 'Upload and inspect Hand and Leg radiographs with real YOLOv8s inference & CV visualizations',
   },
+  simulation: {
+    title: 'Orthopedic Workflow Simulation (ABM)',
+    subtitle: 'Multi-agent simulation of AI-assisted orthopedic clinic screening, queue triage, and doctor allocation',
+  },
   history: {
     title: 'Session Analysis History',
     subtitle: 'Inspection log of radiographs analyzed during current browser session',

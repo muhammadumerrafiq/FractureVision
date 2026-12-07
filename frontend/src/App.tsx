@@ -6,6 +6,8 @@ import { XRayAnalysisPage } from './components/XRayAnalysisPage';
 import { HistoryPage } from './components/HistoryPage';
 import { ModelInfoPage } from './components/ModelInfoPage';
 import { AboutPage } from './components/AboutPage';
+import { SimulationPage } from './components/simulation/SimulationPage';
+import { AppLoadingScreen } from './components/AppLoadingScreen';
 import type { 
   ActiveTab, 
   HealthStatus, 
@@ -18,6 +20,7 @@ import { getHealth, getModelInfo } from './services/api';
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [appInitializing, setAppInitializing] = useState<boolean>(true);
 
   // Server state
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -54,6 +57,10 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         console.error("Model info fetch error:", err);
+      } finally {
+        setTimeout(() => {
+          if (mounted) setAppInitializing(false);
+        }, 600);
       }
     }
 
@@ -100,6 +107,10 @@ export const App: React.FC = () => {
     setActiveIoU(iou);
   };
 
+  if (appInitializing) {
+    return <AppLoadingScreen message="Initializing Orthopedic Medical Imaging & Simulation Platform..." />;
+  }
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#080d1a] text-slate-100 font-sans">
       {/* Collapsible Sidebar */}
@@ -138,8 +149,11 @@ export const App: React.FC = () => {
               activeIoU={activeIoU}
               onUpdateThresholds={handleUpdateThresholds}
               initialResult={activeResult}
+              onNavigateToSimulation={() => setActiveTab('simulation')}
             />
           )}
+
+          {activeTab === 'simulation' && <SimulationPage />}
 
           {activeTab === 'history' && (
             <HistoryPage
